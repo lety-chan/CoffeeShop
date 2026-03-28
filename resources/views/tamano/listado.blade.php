@@ -1,0 +1,83 @@
+@extends('app.master')
+
+@section('contenido')
+<!-- Desde Laravel 8 en adelante, los controladores ya no se llaman así dentro de action() o Route::get().-->
+<div id="app" class="p-4 bg-gray-50 min-h-screen">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-800">Listado de tamaños</h2>
+        <a href="{{ route('tamano.formulario') }}" class="btn btn-outline-secondary">
+            Agregar Tamaño
+        </a>
+    </div>
+
+    <div v-if="tamanos.length > 0">
+        <div v-for="tamano in tamanos" :key="tamano.id" class="mb-3">
+            <div class="flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 shadow-sm bg-white">
+                
+                <div class="flex flex-col">
+                    <a :href="'/tamanos/formulario/' + tamano.id" class="text-[#181511] text-lg font-bold hover:text-blue-600">
+                        @{{ tamano.nombre }}
+                    </a>
+                    <span class="text-xs text-gray-400 uppercase">ID: @{{ tamano.id }}</span>
+                </div>
+
+                
+                
+            </div>
+        </div>
+    </div>
+
+</div>
+    @section('script')
+    <script>
+        var app = new Vue({
+            el: '#app',
+            //estado inicial de los datos
+            data: function() {
+               return {
+                   
+                   tamanos: [],
+                   
+               }
+            }
+
+
+            ,created(){
+                var self = this;
+                //cargar los datos iniciales
+                var tam= new XMLHttpRequest();
+                //se abre la conexion, se indica a que ruta se va a conectar
+                tam.open('GET', '{{ route ('tamano.datos') }}', true);
+                //se envia la peticion
+                //cuando cambia el estado de la peticion
+                tam.onreadystatechange = function() {
+                 //preguntar si la peticion se a terminado
+                    if(this.readyState == 4)
+                    {   
+                        //preguntar si la respuesta es correcta  
+                        if(this.status == 200)
+                        {
+                            //contenido de la ruta  
+                            info=JSON.parse(this.responseText);
+                            //asignar a la variable productos el resultado de la peticion
+                            for(j=0;j<info.length;j++)
+                            {
+                                self.tamanos.push(info[j]);
+                            }
+                        }
+                        else
+                    {
+                        console.log("Error en la peticion");
+                    }
+                    }
+                    
+                };
+
+                tam.send();
+                //fin de tamano
+        
+            }
+        });
+    </script>
+@endsection
+@endsection
